@@ -1,9 +1,30 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { practices, type Practice } from "@/content/practices";
+import { practices, type Practice, type PracticeId } from "@/content/practices";
+import designArt from "@/assets/design-hero.webp";
+import buildArt from "@/assets/build-hero.webp";
+import phoneArt from "@/assets/phone.webp";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { Lockup } from "@/components/brand/lockup";
 import { SparkField } from "@/components/brand/spark-field";
 import { ArrowLeft, ArrowRight } from "@/components/brand/icons";
+
+// Hero artwork per practice; practices without an entry keep the text-only hero.
+const heroArt: Partial<Record<PracticeId, { src: StaticImageData; alt: string }>> = {
+  design: {
+    src: designArt,
+    alt: "A glass design canvas with a stylus, type and colour swatches, wrapped in a glowing ribbon.",
+  },
+  build: {
+    src: buildArt,
+    alt: "A glass app interface with a glowing orbiting sphere, representing a product in build.",
+  },
+  // Same render as the home hero.
+  connect: {
+    src: phoneArt,
+    alt: "A phone showing a WhatsApp conversation, rendered in glass.",
+  },
+};
 
 /** Shared template for the /design, /build and /connect pages. */
 export function PracticePage({ practice: p }: { practice: Practice }) {
@@ -78,8 +99,10 @@ export function PracticePage({ practice: p }: { practice: Practice }) {
 }
 
 function PracticeHero({ practice: p }: { practice: Practice }) {
+  const art = heroArt[p.id];
+
   return (
-    <header className="vhero">
+    <header className={art ? "vhero vhero--art" : "vhero"}>
       <SparkField />
       <div className="vhero-copy">
         <Link className="back" href="/">
@@ -90,6 +113,16 @@ function PracticeHero({ practice: p }: { practice: Practice }) {
         <h1>{p.hero.title}</h1>
         <p className="sub">{p.hero.body}</p>
       </div>
+      {art && (
+        <Image
+          className="vhero-art"
+          src={art.src}
+          alt={art.alt}
+          sizes="(min-width: 900px) 42vw, 90vw"
+          loading="eager"
+          fetchPriority="high"
+        />
+      )}
     </header>
   );
 }

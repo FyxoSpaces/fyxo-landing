@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // A field of small spiral marks that spring away from the pointer.
-// Place it as the first child of a positioned hero; the parent receives the pointer events.
+// Place it as the first child of a positioned container; the parent receives the pointer events.
 
 const SEED = 20260907;
 const RADIUS = 165;
@@ -54,6 +54,8 @@ export function SparkField() {
     let mx = -9999;
     let my = -9999;
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    let builtW = 0;
+    let builtH = 0;
 
     const getLogoCenter = (W: number, H: number) => {
       let logoX = W * 0.22;
@@ -73,8 +75,10 @@ export function SparkField() {
     const build = () => {
       const { width: W, height: H } = layer.getBoundingClientRect();
       if (!W || !H) return;
+      builtW = W;
+      builtH = H;
 
-      const target = Math.min(85, Math.max(35, Math.round((W * H) / 16000)));
+      const target = Math.min(220, Math.max(35, Math.round((W * H) / 16000)));
       const cols = Math.max(3, Math.round(Math.sqrt((target * W) / H)));
       const rows = Math.max(2, Math.ceil(target / cols));
       const rand = makeRng(SEED);
@@ -248,26 +252,32 @@ export function SparkField() {
       kick();
     };
 
+    // The layer spans the whole page, so its height shifts as content settles.
+    // Rebuild only on a real size change, and never mid-intro (it would undo the burst).
     const onResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        if (document.querySelector(".intro-overlay")) return onResize();
+        const { width: W, height: H } = layer.getBoundingClientRect();
+        if (Math.abs(W - builtW) < 1 && Math.abs(H - builtH) < 1) return;
         build();
         kick();
-      }, 180);
+      }, 250);
     };
+    const resizeObserver = new ResizeObserver(onResize);
 
     build();
     if (!reduce && !coarse) {
       host.addEventListener("pointermove", onMove, { passive: true });
       host.addEventListener("pointerleave", onLeave, { passive: true });
     }
-    window.addEventListener("resize", onResize, { passive: true });
+    resizeObserver.observe(layer);
     window.addEventListener("fyxo-logo-pop", onLogoPop);
 
     return () => {
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("resize", onResize);
+      resizeObserver.disconnect();
       window.removeEventListener("fyxo-logo-pop", onLogoPop);
       clearTimeout(resizeTimer);
       if (raf !== null) cancelAnimationFrame(raf);

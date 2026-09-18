@@ -1,13 +1,11 @@
 import Image from "next/image";
 import { site } from "@/content/site";
 import { AnimatedLockup } from "@/components/brand/animated-lockup";
-import { SparkField } from "@/components/brand/spark-field";
 import phone from "@/assets/phone.webp";
 
 export function HomeHero() {
   return (
-    <header className="hero">
-      <SparkField />
+    <header className="hero" id="about">
       <div className="hero-copy">
         <h1>
           <AnimatedLockup className="hero-lockup" />

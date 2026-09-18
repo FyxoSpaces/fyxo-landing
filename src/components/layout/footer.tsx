@@ -5,7 +5,7 @@ import { contactHref, site } from "@/content/site";
 
 export function Footer() {
   return (
-    <div className="foot-wrap">
+    <div className="foot-wrap" id="culture">
       <footer className="foot glass">
         <div className="foot-grid">
           <dl>

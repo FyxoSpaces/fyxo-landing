@@ -122,11 +122,6 @@ export function IntroSplash() {
 
   return (
     <div className={`intro-overlay intro-overlay--${phase}`} aria-hidden="true">
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.setAttribute('data-intro','active');}`,
-        }}
-      />
       {/* Full-screen glassmorphic themed backdrop with frosted blur & ambient glow */}
       <div className="intro-glass-backdrop">
         <div className="intro-blob intro-blob--a" />
