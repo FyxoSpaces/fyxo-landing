@@ -198,6 +198,23 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
 /* animated lockup: the spiral video sits over the sprite spiral's slot (0–275 of 700 units).
    The clip-path cuts the generator's sparkle watermark out of the video's bottom-right corner. */
 .alockup.hero-lockup{position:relative;aspect-ratio:700/142}
+.hero-lockup.is-popping{animation:hero-logo-pop .7s cubic-bezier(.17,.89,.32,1.25) forwards;
+  will-change:transform,filter}
+@keyframes hero-logo-pop{
+  0%{transform:scale(.96)}
+  28%{transform:scale(1.18);filter:drop-shadow(0 0 45px rgba(92,196,240,1)) drop-shadow(0 0 80px rgba(29,159,217,.85))}
+  55%{transform:scale(.96);filter:drop-shadow(0 0 25px rgba(92,196,240,.7))}
+  78%{transform:scale(1.03)}
+  100%{transform:scale(1);filter:drop-shadow(0 6px 30px rgba(0,0,0,.45))}
+}
+.hero-shockwave{position:absolute;pointer-events:none;width:130px;height:130px;border-radius:50%;
+  border:2px solid rgba(92,196,240,.85);box-shadow:0 0 35px rgba(92,196,240,.75),inset 0 0 25px rgba(92,196,240,.45);
+  transform:translate(-50%,-50%) scale(.1);opacity:1;animation:shockwave-burst .85s cubic-bezier(.1,.8,.2,1) forwards;z-index:1}
+@keyframes shockwave-burst{
+  0%{transform:translate(-50%,-50%) scale(.1);opacity:1}
+  40%{opacity:.85}
+  100%{transform:translate(-50%,-50%) scale(6.5);opacity:0}
+}
 .alockup-svg{position:absolute;inset:0;width:100%;height:100%}
 .alockup-still{display:none}
 .alockup-video{position:absolute;left:19.64%;top:50%;width:49%;height:auto;

@@ -87,17 +87,27 @@ export function IntroSplash() {
       setPhase("flying");
     }, 2850);
 
-    // 3.7s: Complete logo docks into hero lockup; video continues playing cleanly
+    // 3.70s: Touchdown! Hero logo pops and background particles explode out
+    const popTimer = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("fyxo-logo-pop"));
+      const heroLockup = document.querySelector(".hero-lockup");
+      if (heroLockup) {
+        heroLockup.classList.add("is-popping");
+      }
+    }, 3700);
+
+    // 4.10s: Intro completes cleanly
     const finishTimer = setTimeout(() => {
       setPhase("done");
       document.body.removeAttribute("data-intro");
-    }, 3700);
+    }, 4100);
 
     return () => {
       cancelAnimationFrame(animId);
       clearTimeout(shiftTimer);
       clearTimeout(assembleTimer);
       clearTimeout(flyTimer);
+      clearTimeout(popTimer);
       clearTimeout(finishTimer);
       document.body.removeAttribute("data-intro");
     };
@@ -112,6 +122,11 @@ export function IntroSplash() {
 
   return (
     <div className={`intro-overlay intro-overlay--${phase}`} aria-hidden="true">
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.setAttribute('data-intro','active');}`,
+        }}
+      />
       {/* Full-screen glassmorphic themed backdrop with frosted blur & ambient glow */}
       <div className="intro-glass-backdrop">
         <div className="intro-blob intro-blob--a" />
