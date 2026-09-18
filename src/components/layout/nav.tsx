@@ -5,7 +5,7 @@ import { MobileMenu } from "./mobile-menu";
 
 // Section anchors on the home page; the leading "/" keeps them working from practice pages.
 const links = [
-  { href: "/#verticals", label: "Products" },
+  { href: "/products/", label: "Products" },
   { href: "/about/", label: "About us" },
   { href: "/culture/", label: "Culture" },
 ];

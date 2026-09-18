@@ -158,7 +158,7 @@ body:has(#mobile-menu:popover-open) .menu-btn svg{transform:rotate(-90deg) scale
 .spark{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:var(--r)}
 .has-ambient{position:relative}
 .has-ambient > .spark{border-radius:0}
-.spark svg{position:absolute;top:0;left:0;display:block;height:auto;will-change:transform}
+.spark svg{position:absolute;top:0;left:0;display:block;height:auto;will-change:transform,opacity;backface-visibility:hidden}
 
 /* ---------- footer ---------- */
 .foot-wrap{padding:0 var(--gutter) clamp(1.5rem,3vw,2.5rem)}
@@ -184,30 +184,39 @@ body:has(#mobile-menu:popover-open) .menu-btn svg{transform:rotate(-90deg) scale
   height:clamp(200px,40vw,290px);filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
 @media (min-width:660px){
   .hero{flex-direction:row;align-items:center;justify-content:space-between;gap:clamp(1.5rem,4vw,4.5rem)}
-  .hero-art{margin-left:auto;height:clamp(200px,min(27vw,46vh),440px)}
+  .hero-art{margin-left:auto;margin-right:clamp(0rem,3vw,3rem);height:clamp(220px,min(33vw,54vh),460px)}
 }
 .hero-lockup{display:block;width:clamp(240px,38vw,480px);height:auto;color:#fff;
   filter:drop-shadow(0 6px 30px rgba(0,0,0,.45))}
+/* Wide screens: two balanced halves with the phone centred in its own column, and type/art
+   that keep growing, so the copy and phone don't drift to the edges with a void between. */
+@media (min-width:1100px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;
+    gap:clamp(2rem,4vw,5rem);min-height:min(78vh,780px);
+    background:radial-gradient(34% 52% at 78% 52%,rgba(var(--build-rgb),.16),rgba(var(--design-rgb),.07) 55%,transparent 75%)}
+  .hero-art{justify-self:center;margin:0;height:clamp(380px,min(34vw,66vh),640px)}
+  .hero-lockup{width:clamp(420px,34vw,620px)}
+  .hero .lede{font-size:clamp(2rem,2.9vw,3.2rem);max-width:20ch}
+  .hero .stamp{font-size:clamp(1rem,1.05vw,1.12rem);max-width:44ch}
+}
 /* ============================================================
-   GLASSMORPHIC INTRO & HERO LOGO TRANSITION
+   INTRO & HERO LOGO HAND-OFF
+   Timings live in intro-splash.tsx. Everything animated here is opacity or
+   transform only, so the compositor can run it without repainting.
    ============================================================ */
 .intro-overlay{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;
   display:grid;place-items:center}
 
-/* full-screen glassmorphic themed backdrop */
-.intro-glass-backdrop{position:fixed;inset:0;z-index:9998;overflow:hidden;
-  background:rgba(7,11,18,.76);
-  -webkit-backdrop-filter:blur(36px) saturate(180%);
-  backdrop-filter:blur(36px) saturate(180%);
-  transition:opacity .85s cubic-bezier(.16,1,.3,1),-webkit-backdrop-filter .85s ease,backdrop-filter .85s ease}
-.intro-overlay--flying .intro-glass-backdrop{opacity:0;
-  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+/* opaque backdrop (no backdrop-filter: blurring the live page every frame is what stuttered) */
+.intro-backdrop{position:fixed;inset:0;z-index:9998;overflow:hidden;background:var(--base);
+  transition:opacity .9s cubic-bezier(.65,0,.35,1)}
+.intro-overlay--flying .intro-backdrop,.intro-overlay--landed .intro-backdrop{opacity:0}
 .intro-grid-overlay{position:absolute;inset:0;pointer-events:none;
   background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.04) 0%,transparent 75%),
     linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
     linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
   background-size:100% 100%,50px 50px,50px 50px}
-.intro-blob{position:absolute;border-radius:50%;filter:blur(75px);pointer-events:none;will-change:transform,opacity}
+.intro-blob{position:absolute;border-radius:50%;filter:blur(75px);pointer-events:none;will-change:transform}
 .intro-blob--a{width:56vw;height:56vw;max-width:750px;max-height:750px;top:10%;left:16%;
   background:radial-gradient(circle,rgba(29,159,217,.52),transparent 70%);
   animation:intro-blob-a 8s ease-in-out infinite alternate}
@@ -221,76 +230,86 @@ body:has(#mobile-menu:popover-open) .menu-btn svg{transform:rotate(-90deg) scale
 @keyframes intro-blob-b{0%{transform:translate3d(0,0,0) scale(1.12)}100%{transform:translate3d(-6vw,-5vh,0) scale(.92)}}
 @keyframes intro-blob-c{0%{transform:translate3d(0,0,0) scale(.96)}100%{transform:translate3d(-4vw,5vh,0) scale(1.16)}}
 
-/* floating logo stage */
+/* floating logo stage (transform/opacity transitions are set inline to match the timeline) */
 .intro-logo-stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10001;
   pointer-events:none;width:clamp(300px,48vw,560px);aspect-ratio:700/142;
-  will-change:transform}
-.intro-logo-stage--flying{transition:transform .85s cubic-bezier(.16,1,.3,1)}
+  will-change:transform,opacity;backface-visibility:hidden}
 .intro-lockup-svg{width:100%;height:100%;display:block;overflow:visible}
 
-/* spiral drawing: exact paths, stroke and filter from index.html */
-.intro-spiral-track{filter:drop-shadow(0 0 22px rgba(92,196,240,.75));will-change:transform}
+.intro-spiral-track{will-change:transform}
 .intro-spiral-track path{fill:none;stroke:#fff;stroke-width:10.42;stroke-linecap:round;stroke-linejoin:round;
-  stroke-miterlimit:1.5;opacity:0;will-change:stroke-dashoffset,opacity}
-.intro-spiral-track .seed-dot{fill:#fff;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px var(--build));
+  stroke-miterlimit:1.5;opacity:0}
+.intro-spiral-track .seed-dot{fill:#fff;
   animation:seedFade .45s .6s forwards}
 @keyframes seedFade{to{opacity:0}}
+.intro-wordmark{color:#fff}
 
-/* wordmark reveal */
-.intro-wordmark{color:#fff;will-change:opacity,transform,filter}
-
-/* caption */
 .intro-caption{position:fixed;bottom:7vh;left:50%;transform:translateX(-50%);z-index:10002;pointer-events:none;
   letter-spacing:.38em;text-transform:uppercase;font-size:10px;color:var(--text-dim);opacity:0;
-  animation:fadeUp .7s .2s forwards;transition:opacity .4s ease}
-.intro-overlay--flying .intro-caption{opacity:0}
+  animation:fadeUp .7s .2s forwards}
+.intro-overlay--flying .intro-caption,.intro-overlay--landed .intro-caption{animation:none;opacity:0;
+  transition:opacity .4s ease}
 @keyframes fadeUp{to{opacity:1;transform:translate(-50%,-5px)}}
 
-/* page choreography during intro */
+/* page choreography: the hero logo stays transparent until the flying one lands exactly on
+   it, then the two cross-fade (hero in underneath, flying logo out on top) */
+/* While the coils draw, the hero logo (and its video) is fully hidden so it costs nothing.
+   During the flight it is rendered but transparent, so the video has frames ready and cannot
+   blink in late at touchdown. Cross-fade matches HANDOFF_MS in intro-splash.tsx. */
 body[data-intro="active"] .hero-lockup{opacity:0;visibility:hidden}
-body[data-intro="landing"] .hero-lockup{opacity:1;visibility:visible;transition:opacity .25s ease .65s}
+body[data-intro="landing"] .hero-lockup{opacity:0}
+body[data-intro="landed"] .hero-lockup{opacity:1;transition:opacity .32s ease}
 
 body[data-intro="active"] .hero-copy .lede,
 body[data-intro="active"] .hero-copy .stamp,
 body[data-intro="active"] .hero-art{opacity:0;transform:translateY(18px)}
-
 body[data-intro="landing"] .hero-copy .lede,
 body[data-intro="landing"] .hero-copy .stamp,
-body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
-  transition:opacity .85s cubic-bezier(.16,1,.3,1) .1s,transform .85s cubic-bezier(.16,1,.3,1) .1s}
+body[data-intro="landing"] .hero-art,
+body[data-intro="landed"] .hero-copy .lede,
+body[data-intro="landed"] .hero-copy .stamp,
+body[data-intro="landed"] .hero-art{opacity:1;transform:translateY(0);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1) .25s,transform .9s cubic-bezier(.22,1,.36,1) .25s}
 
 @media (prefers-reduced-motion:reduce){
   .intro-overlay{display:none!important}
-  body[data-intro="active"] .hero-lockup,body[data-intro="landing"] .hero-lockup{opacity:1!important;visibility:visible!important}
-  body[data-intro="active"] .hero-copy .lede,body[data-intro="active"] .hero-copy .stamp,body[data-intro="active"] .hero-art{opacity:1!important;transform:none!important}
+  body[data-intro] .hero-lockup{opacity:1!important;visibility:visible!important}
+  body[data-intro] .hero-copy .lede,body[data-intro] .hero-copy .stamp,body[data-intro] .hero-art{opacity:1!important;transform:none!important}
 }
 
-/* animated lockup: the spiral video sits over the sprite spiral's slot (0–275 of 700 units).
-   The clip-path cuts the generator's sparkle watermark out of the video's bottom-right corner. */
-.alockup.hero-lockup{position:relative;aspect-ratio:700/142}
-.hero-lockup.is-popping{animation:hero-logo-pop .7s cubic-bezier(.17,.89,.32,1.25) forwards;
-  will-change:transform,filter}
-@keyframes hero-logo-pop{
-  0%{transform:scale(.96)}
-  28%{transform:scale(1.18);filter:drop-shadow(0 0 45px rgba(92,196,240,1)) drop-shadow(0 0 80px rgba(29,159,217,.85))}
-  55%{transform:scale(.96);filter:drop-shadow(0 0 25px rgba(92,196,240,.7))}
-  78%{transform:scale(1.03)}
-  100%{transform:scale(1);filter:drop-shadow(0 6px 30px rgba(0,0,0,.45))}
+/* touchdown: a soft light bloom and one ring, both pure transform/opacity layers */
+.hero-flash,.hero-shockwave{position:absolute;pointer-events:none;z-index:1;border-radius:50%;
+  will-change:transform,opacity;backface-visibility:hidden}
+.hero-flash{width:520px;height:520px;
+  background:radial-gradient(closest-side,rgba(160,220,255,.55),rgba(92,196,240,.18) 45%,transparent 70%);
+  transform:translate(-50%,-50%) scale(.35);opacity:0;animation:hero-flash 1.1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes hero-flash{
+  0%{transform:translate(-50%,-50%) scale(.35);opacity:0}
+  18%{opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}
 }
-.hero-shockwave{position:absolute;pointer-events:none;width:130px;height:130px;border-radius:50%;
-  border:2px solid rgba(92,196,240,.85);box-shadow:0 0 35px rgba(92,196,240,.75),inset 0 0 25px rgba(92,196,240,.45);
-  transform:translate(-50%,-50%) scale(.1);opacity:1;animation:shockwave-burst .85s cubic-bezier(.1,.8,.2,1) forwards;z-index:1}
+.hero-shockwave{width:130px;height:130px;border:2px solid rgba(92,196,240,.8);
+  box-shadow:0 0 30px rgba(92,196,240,.6),inset 0 0 22px rgba(92,196,240,.35);
+  transform:translate(-50%,-50%) scale(.2);opacity:0;animation:shockwave-burst 1.1s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes shockwave-burst{
-  0%{transform:translate(-50%,-50%) scale(.1);opacity:1}
-  40%{opacity:.85}
-  100%{transform:translate(-50%,-50%) scale(6.5);opacity:0}
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:0}
+  12%{opacity:.9}
+  100%{transform:translate(-50%,-50%) scale(6);opacity:0}
 }
+
+/* keyed spiral video (keyed-video.tsx): the canvas stays invisible until its first frame is drawn,
+   then the parent gets data-kv-ready and the still sprite spiral steps aside */
+.kv-canvas{position:absolute;top:50%;aspect-ratio:16/9;height:auto;transform:translate(-50%,-50%);
+  pointer-events:none;opacity:0}
+[data-kv-ready] > .kv-canvas{opacity:1}
+.kv-source{position:absolute;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.kv-canvas,.kv-source{display:none}}
+
+/* animated lockup: the keyed spiral sits over the sprite spiral slot (0–275 of 700 units) */
+.alockup.hero-lockup{position:relative;aspect-ratio:700/142}
 .alockup-svg{position:absolute;inset:0;width:100%;height:100%}
-.alockup-still{display:none}
-.alockup-video{position:absolute;left:19.64%;top:50%;width:49%;height:auto;
-  transform:translate(-50%,-50%);filter:url(#fx-luma-key);pointer-events:none;
-  clip-path:polygon(0 0,100% 0,100% 77%,87% 77%,87% 100%,0 100%)}
-@media (prefers-reduced-motion:reduce){.alockup-video{display:none}.alockup-still{display:inline}}
+.alockup[data-kv-ready] .alockup-still{display:none}
+.alockup-video{left:19.64%;width:49%}
 .lede{margin:clamp(1.8rem,4vw,2.6rem) 0 0;font-weight:600;
   font-size:clamp(1.42rem,3vw,2.35rem);line-height:1.16;letter-spacing:-.022em;
   max-width:19ch;text-wrap:balance}
@@ -393,7 +412,7 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
   .vhero-art{flex:0 0 auto;max-width:42%;max-height:min(560px,62vh)}
 }
 .vhero-copy{position:relative;z-index:1;max-width:44ch}
-.vhero-lockup{display:block;width:auto;height:clamp(30px,3.6vw,48px);color:var(--accent);
+.vhero-lockup{display:block;width:auto;max-width:100%;height:clamp(30px,3.6vw,48px);color:var(--accent);
   filter:drop-shadow(0 4px 22px rgba(0,0,0,.5))}
 .vhero h1{margin:clamp(1.6rem,3.4vw,2.4rem) 0 0;font-size:clamp(1.7rem,3.6vw,2.9rem);
   max-width:17ch;text-wrap:balance}
@@ -474,14 +493,15 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
 .ab-mark::before{content:"";position:absolute;inset:-20% -10%;z-index:-1;border-radius:50%;
   background:radial-gradient(closest-side,rgba(var(--build-rgb),.22),rgba(var(--design-rgb),.12) 55%,transparent)}
 @media (min-width:900px){.ab-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+/* the video inside .amark is drawn at 125% (room for the glow); at 80% box width it still fits the
+   screen, so narrow layouts never get a horizontal scroll strip */
+@media (max-width:899px){.ab-mark{width:min(80%,420px)}}
 
-/* animated spiral mark (video, luma-keyed) */
+/* animated spiral mark (keyed video; the still spiral shows until the first frame is drawn) */
 .amark{position:relative;display:block;aspect-ratio:275/142}
-.amark-video{position:absolute;left:50%;top:50%;width:125%;height:auto;transform:translate(-50%,-50%);
-  filter:url(#fx-luma-key-mark);pointer-events:none;
-  clip-path:polygon(0 0,100% 0,100% 77%,87% 77%,87% 100%,0 100%)}
-.amark-still{display:none;width:100%;height:100%;color:#fff}
-@media (prefers-reduced-motion:reduce){.amark-video{display:none}.amark-still{display:block}}
+.amark-video{left:50%;width:125%}
+.amark-still{display:block;width:100%;height:100%;color:#fff}
+.amark[data-kv-ready] .amark-still{display:none}
 
 /* Design. Build. Connect. */
 .ab-words{margin-top:.4rem;font-size:clamp(3rem,11vw,9.5rem);font-weight:600;line-height:.95;letter-spacing:-.05em}
@@ -542,8 +562,7 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
 .ab-manifesto{text-align:center}
 .ab-coil{display:block;width:min(72vw,520px);margin:0 auto clamp(2.2rem,5vw,3.5rem);overflow:visible;
   filter:drop-shadow(0 0 16px rgba(92,196,240,.45))}
-.ab-coil path{fill:none;stroke:url(#ab-coil-grad);stroke-width:10.42;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:1}
+.ab-coil path{fill:none;stroke:url(#ab-coil-grad);stroke-width:10.42;stroke-linecap:round;stroke-linejoin:round}
 .ab-creed{display:grid;gap:.15em;font-size:clamp(1.9rem,5.4vw,4.6rem);line-height:1.1;letter-spacing:-.04em}
 .ab-creed b{font-weight:600}
 .ab-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:clamp(2.2rem,5vw,3.5rem)}
@@ -564,7 +583,7 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
     .ab-step:nth-child(2) .ab-seg::before{animation-range:entry 60% cover 42%}
     .ab-step:nth-child(3) .ab-seg::before{animation-range:cover 38% cover 52%}
     .ab-step:nth-child(4) .ab-seg::before{animation-range:cover 48% cover 62%}
-    .ab-coil path{animation:ab-coil linear both;animation-timeline:view();animation-range:entry 15% cover 50%}
+    .ab-coil path{stroke-dasharray:1;animation:ab-coil linear both;animation-timeline:view();animation-range:entry 15% cover 50%}
     .ab-coil .ab-coil-a{stroke-dashoffset:1}
     .ab-coil .ab-coil-b{stroke-dashoffset:-1}
   }
@@ -618,3 +637,110 @@ body[data-intro="landing"] .hero-art{opacity:1;transform:translateY(0);
   .cu-body{padding-top:0}
 }
 @media (prefers-reduced-motion:reduce){.cu-node svg{animation:none}}
+
+/* ============================================================
+   PRODUCTS / OUR WORK (reuses ABOUT + CULTURE hero pieces)
+   ============================================================ */
+.pw-title{max-width:14ch}
+.pw{padding-top:clamp(1.5rem,4vw,3rem)}
+
+/* filter chips: visually styled radios, still keyboard-operable */
+.pw-filters{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 clamp(1.8rem,4vw,2.8rem);padding:0;border:0}
+.pw-chip{position:relative;cursor:pointer}
+.pw-chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pw-chip span{display:inline-block;padding:.55rem 1.1rem;border-radius:999px;font-size:.88rem;font-weight:500;
+  color:var(--text-soft);border:1px solid var(--line-hi);background:rgba(255,255,255,.04);
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+.pw-chip:hover span{color:#fff;border-color:rgba(255,255,255,.45)}
+.pw-chip input:checked + span{color:var(--base);background:#fff;border-color:#fff}
+.pw-chip input:focus-visible + span{outline:2px solid #fff;outline-offset:3px}
+
+.pw-grid{display:grid;gap:clamp(2rem,4vw,3.2rem) clamp(1.2rem,3vw,2.4rem);list-style:none;margin:0;padding:0}
+@media (min-width:760px){
+  .pw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pw-card--wide{grid-column:1 / -1}
+  .pw-card--wide .pw-cover{aspect-ratio:21/8}
+}
+/* filters: hide cards not tagged with the checked chip */
+.pw:has(#pw-f-ai:checked) .pw-card:not([data-tags~="ai"]),
+.pw:has(#pw-f-web:checked) .pw-card:not([data-tags~="web"]),
+.pw:has(#pw-f-arvr:checked) .pw-card:not([data-tags~="arvr"]),
+.pw:has(#pw-f-healthcare:checked) .pw-card:not([data-tags~="healthcare"]),
+.pw:has(#pw-f-saas:checked) .pw-card:not([data-tags~="saas"]){display:none}
+/* while filtered, nothing spans the full row */
+.pw:has(.pw-chip input:not(#pw-f-all):checked) .pw-card--wide{grid-column:auto}
+.pw:has(.pw-chip input:not(#pw-f-all):checked) .pw-card--wide .pw-cover{aspect-ratio:16/10}
+
+.pw-inner{display:block;color:inherit}
+/* photo cover, framed in the product practice colour */
+.pw-cover{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:var(--r);background:#0b1019;
+  border:1px solid rgba(var(--c-rgb),.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 26px 60px -30px rgba(0,0,0,.9);
+  transition:border-color .5s ease,box-shadow .5s ease}
+.pw-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform 1.4s cubic-bezier(.16,1,.3,1)}
+/* colour wash from the lower edge ties each photo to its practice */
+.pw-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(var(--c-rgb),.28),transparent 45%);mix-blend-mode:screen;
+  opacity:.6;transition:opacity .5s ease}
+.pw-cover::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);
+  transform:translateX(-110%);transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.pw-card:hover .pw-cover{border-color:rgba(var(--c-rgb),.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 70px -28px rgba(var(--c-rgb),.55)}
+.pw-card:hover .pw-cover::before{opacity:1}
+.pw-card:hover .pw-cover::after{transform:translateX(110%)}
+.pw-card:hover .pw-img{transform:scale(1.045)}
+
+.pw-cat{margin-top:1.3rem;font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--c-lt)}
+.pw-name{margin-top:.55rem;font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.03em}
+.pw-body{margin-top:.6rem;font-size:1rem;line-height:1.65;color:var(--text-soft);max-width:52ch}
+.pw-go{display:inline-flex;align-items:center;gap:.6rem;margin-top:1rem;font-size:.9rem;font-weight:600;color:#fff}
+.pw-go svg{transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.pw-card:hover .pw-go svg{transform:translateX(5px)}
+@media (prefers-reduced-motion:reduce){.pw-img,.pw-cover::after{transition:none}}
+
+/* ============================================================
+   ABOUT: TEAM (uses the tone-* practice colours from ABOUT)
+   ============================================================ */
+.tm-title{font-size:clamp(2rem,5vw,4rem);line-height:1.02;letter-spacing:-.04em;max-width:14ch}
+.tm-group{margin-top:clamp(2.6rem,6vw,4.5rem)}
+.tm-group-title{display:flex;align-items:center;gap:1rem;margin-bottom:clamp(1.2rem,2.6vw,1.8rem);
+  font-size:.75rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--c-lt)}
+.tm-group-title i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(var(--c-rgb),.55),transparent)}
+
+.tm-grid{display:grid;gap:clamp(.8rem,1.6vw,1.2rem);grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.tm-grid--lead{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))}
+
+.tm-card{position:relative;display:flex;flex-direction:column;padding:clamp(1.3rem,2.2vw,1.7rem);
+  border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.035);
+  transition:border-color .45s ease,background-color .45s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.tm-card:hover{border-color:rgba(var(--c-rgb),.55);background:rgba(var(--c-rgb),.07);transform:translateY(-3px)}
+.tm-card--lead{padding:clamp(1.6rem,3vw,2.4rem);
+  background:linear-gradient(160deg,rgba(var(--c-rgb),.12),rgba(255,255,255,.03) 55%)}
+
+.tm-top{display:flex;align-items:center;gap:1rem}
+/* plain monogram in a thin practice-coloured ring */
+.tm-avatar{--size:clamp(52px,5vw,60px);flex:0 0 auto;display:grid;place-items:center;
+  width:var(--size);height:var(--size);border-radius:50%;
+  font-size:clamp(.95rem,1.4vw,1.1rem);font-weight:600;letter-spacing:.04em;color:#fff;
+  background:rgba(var(--c-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--c-rgb),.5);
+  transition:background-color .45s ease,box-shadow .45s ease}
+.tm-card--lead .tm-avatar{--size:clamp(64px,6vw,78px);font-size:clamp(1.1rem,1.7vw,1.35rem)}
+.tm-card:hover .tm-avatar{background:rgba(var(--c-rgb),.22);box-shadow:inset 0 0 0 1px rgba(var(--c-rgb),.9)}
+
+.tm-id{min-width:0}
+.tm-name{font-size:clamp(1.1rem,1.6vw,1.3rem);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.tm-card--lead .tm-name{font-size:clamp(1.35rem,2.2vw,1.8rem)}
+.tm-role{margin-top:.2rem;font-size:.88rem;font-weight:500;color:var(--c-lt);line-height:1.35}
+.tm-exp{margin-top:.25rem;font-size:.78rem;color:var(--text-dim)}
+.tm-bio{margin-top:1.1rem;font-size:.93rem;line-height:1.62;color:var(--text-soft)}
+.tm-card--lead .tm-bio{font-size:1rem;max-width:52ch}
+/* tags follow the bio; spare height in a row collects at the card bottom, not mid-card */
+.tm-focus{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.1rem}
+.tm-focus li{padding:.32rem .7rem;border-radius:999px;font-size:.76rem;color:var(--text-soft);
+  border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.tm-mail{align-self:flex-start;margin-top:1rem;font-size:.9rem;font-weight:600;color:#fff;
+  text-decoration:underline;text-decoration-color:rgba(var(--c-rgb),.6);text-underline-offset:4px}
+.tm-mail:hover{text-decoration-color:#fff}
+@media (prefers-reduced-motion:reduce){.tm-card,.tm-avatar{transition:none}}

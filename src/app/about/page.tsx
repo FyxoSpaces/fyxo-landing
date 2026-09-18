@@ -3,6 +3,7 @@ import { about } from "@/content/about";
 import { SiteFrame } from "@/components/layout/site-frame";
 import { SparkField } from "@/components/brand/spark-field";
 import { AboutHero, Manifesto, Narrative, Philosophy } from "@/components/about/about-sections";
+import { TeamSection } from "@/components/about/team-section";
 
 export const metadata: Metadata = {
   title: about.meta.title,
@@ -15,6 +16,7 @@ export default function AboutPage() {
       <main>
         <Narrative />
         <Philosophy />
+        <TeamSection />
         <Manifesto />
       </main>
     </SiteFrame>
