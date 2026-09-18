@@ -37,7 +37,7 @@ export function Pillars() {
           Get in touch
         </button>
         <Link className="ab-btn ab-btn--ghost" href="/about/">
-          About Fyxo Spaces
+          About Fyxo
           <ArrowRight />
         </Link>
       </div>

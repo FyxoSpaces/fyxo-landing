@@ -1,21 +1,21 @@
 import type { PracticeId } from "./practices";
 
-// Copy for /culture — the core cultural pillars from the Fyxo Spaces Culture Manifesto.
+// Copy for /culture — the core cultural pillars from the Fyxo Culture Manifesto.
 
 export type Pillar = { title: string; body: string };
 
 export const culture = {
   meta: {
-    title: "Culture — Fyxo Spaces",
+    title: "Culture — Fyxo",
     description:
-      "The core cultural pillars of Fyxo Spaces: innovation, free thinking, purposeful disruption, play, growth, commercial thinking and ownership.",
+      "The core cultural pillars of Fyxo: innovation, free thinking, purposeful disruption, play, growth, commercial thinking and ownership.",
   },
-  kicker: "Culture at Fyxo Spaces",
+  kicker: "Culture at Fyxo",
   title: "Our core cultural pillars.",
   pillars: [
     {
       title: "Innovation Is Our Oxygen",
-      body: "We challenge convention and dare to dream. Innovation isn’t a department — it’s in every corner of Fyxo Spaces. Every idea matters, every voice counts. We invent, prototype, and iterate to create what the world hasn’t seen before.",
+      body: "We challenge convention and dare to dream. Innovation isn’t a department — it’s in every corner of Fyxo. Every idea matters, every voice counts. We invent, prototype, and iterate to create what the world hasn’t seen before.",
     },
     {
       title: "Free Thinking, Always",
@@ -39,7 +39,7 @@ export const culture = {
     },
     {
       title: "Build with Ownership",
-      body: "At Fyxo Spaces, you’re not just contributing — you’re creating history. Own your work. Take initiative. Build fearlessly. We don’t wait for permission — we build the future.",
+      body: "At Fyxo, you’re not just contributing — you’re creating history. Own your work. Take initiative. Build fearlessly. We don’t wait for permission — we build the future.",
     },
   ] satisfies Pillar[],
   /** Accent cycle for the pillar nodes, so the list carries all three practice colours. */

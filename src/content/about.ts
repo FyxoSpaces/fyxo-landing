@@ -14,12 +14,12 @@ export type Chapter = {
 
 export const about = {
   meta: {
-    title: "About — Fyxo Spaces",
+    title: "About — Fyxo",
     description:
-      "Fyxo Spaces is a technology company that designs, builds and connects digital products. Design. Build. Connect.",
+      "Fyxo is a technology company that designs, builds and connects digital products. Design. Build. Connect.",
   },
-  kicker: "About Fyxo Spaces",
-  body: "Fyxo Spaces partners with ambitious businesses to transform ideas into digital products. From product strategy and design to engineering and launch, we build technology that solves real problems.",
+  kicker: "About Fyxo",
+  body: "Fyxo partners with ambitious businesses to transform ideas into digital products. From product strategy and design to engineering and launch, we build technology that solves real problems.",
   philosophyLabel: "Our operating philosophy",
   /** The four states an idea moves through; each practice owns one step. */
   flow: ["Idea", "Clarity", "Product", "Impact"],

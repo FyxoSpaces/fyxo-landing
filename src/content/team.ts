@@ -1,6 +1,6 @@
 import type { PracticeId } from "./practices";
 
-// The Fyxo Spaces team, shown on /about. Initials are derived from names in
+// The Fyxo team, shown on /about. Initials are derived from names in
 // the component, so they stay consistent when people are added or renamed.
 
 export type Member = {
@@ -35,7 +35,7 @@ export const team = {
           name: "Mahesh Reddy",
           role: "Chief Executive Officer & Founder",
           focus: ["Strategic Vision", "Business Development", "Technology Innovation"],
-          bio: "Visionary leader driving Fyxo Spaces’ mission to transform ideas into reality using futuristic technology. Expert in emerging tech and strategic business development.",
+          bio: "Visionary leader driving Fyxo’ mission to transform ideas into reality using futuristic technology. Expert in emerging tech and strategic business development.",
           experience: "8+ years experience",
           email: "ceo@fyxo.ai",
         },
@@ -43,7 +43,7 @@ export const team = {
           name: "Vivek Merugu",
           role: "Chief Operations Officer",
           focus: ["Operations Management", "Process Optimization", "Resource Planning"],
-          bio: "Operations expert ensuring seamless project delivery and optimal resource utilization across all Fyxo Spaces initiatives.",
+          bio: "Operations expert ensuring seamless project delivery and optimal resource utilization across all Fyxo initiatives.",
           experience: "6+ years experience",
         },
       ],

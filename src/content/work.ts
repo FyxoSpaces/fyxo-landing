@@ -27,7 +27,7 @@ export type Product = {
 
 export const work = {
   meta: {
-    title: "Our work — Fyxo Spaces",
+    title: "Our work — Fyxo",
     description:
       "Products that ship and scale: platforms Fyxo has designed and engineered across AI, immersive tech, healthcare and consumer products.",
   },

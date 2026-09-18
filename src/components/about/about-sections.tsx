@@ -14,7 +14,7 @@ export function AboutHero() {
       <div className="ab-hero-copy">
         <p className="ab-kicker">{about.kicker}</p>
         <h1 className="ab-title">
-          Fyxo Spaces is a technology company that{" "}
+          Fyxo is a technology company that{" "}
           <span className="tone-design ab-tint">designs</span>,{" "}
           <span className="tone-build ab-tint">builds</span> and{" "}
           <span className="tone-connect ab-tint">connects</span> digital products.
