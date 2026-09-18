@@ -68,7 +68,7 @@ function ProductCard({ product: p, wide }: { product: Product; wide: boolean }) 
       <p className="pw-cat">{p.category}</p>
       <h2 className="pw-name">{p.name}</h2>
       <p className="pw-body">{p.body}</p>
-      {p.href && (
+      {(p.href || ("ctaPlaceholder" in p && p.ctaPlaceholder)) && (
         <span className="pw-go">
           View product
           <ArrowRight />
@@ -77,11 +77,21 @@ function ProductCard({ product: p, wide }: { product: Product; wide: boolean }) 
     </>
   );
 
-  return p.href ? (
+  if (!p.href) return <div className="pw-inner">{body}</div>;
+
+  // Live product sites open in a new tab so visitors keep their place here.
+  if (p.href.startsWith("http")) {
+    return (
+      <a className="pw-inner" href={p.href} target="_blank" rel="noopener noreferrer">
+        {body}
+        <span className="sr"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+
+  return (
     <Link className="pw-inner" href={p.href}>
       {body}
     </Link>
-  ) : (
-    <div className="pw-inner">{body}</div>
   );
 }

@@ -19,7 +19,10 @@ export type Product = {
   image: { key: WorkImage; alt: string };
   /** Spans the full grid row (only while no filter is applied). */
   featured?: boolean;
+  /** "View product" link: a site path, or a full URL (opens in a new tab). */
   href?: string;
+  /** Show the "View product" label without a link yet (placeholder until a URL exists). */
+  ctaPlaceholder?: boolean;
 };
 
 export const work = {
@@ -64,6 +67,7 @@ export const work = {
         key: "skin",
         alt: "A woman facing a phone camera while an overlay maps her face and shows close-ups of her skin.",
       },
+      href: "https://www.fromnegative.com/",
     },
     {
       name: "Restart Matrimony",
@@ -75,6 +79,7 @@ export const work = {
         key: "restart",
         alt: "Three phones showing the app: a match profile, matchmaking in progress and preference settings.",
       },
+      ctaPlaceholder: true, // no URL yet
     },
     {
       name: "ClaraHealtonation",
@@ -86,6 +91,7 @@ export const work = {
         key: "clara",
         alt: "A school nurse checking a student’s health record on a tablet in a classroom.",
       },
+      href: "https://clarahealtonation.in/",
     },
     {
       name: "StethJobs",
@@ -97,6 +103,7 @@ export const work = {
         key: "steth",
         alt: "A doctor in a hospital corridor browsing job openings on her phone.",
       },
+      href: "https://stethjobs.com/",
     },
     {
       name: "Hello Doctor",
@@ -108,6 +115,7 @@ export const work = {
         key: "hello",
         alt: "A man on a video consultation with a doctor, with his medical reports shown around the call.",
       },
+      ctaPlaceholder: true, // no URL yet
     },
     {
       name: "Fyxo Connect",
