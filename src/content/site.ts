@@ -6,9 +6,9 @@ export const site = {
   title: "Fyxo — Design, Build, Connect",
   description:
     "Fyxo Spaces Private Limited, Hyderabad. Three practices: Fyxo Design, Fyxo Build and Fyxo Connect.",
-  lede: "We design it, build it, and keep it talking to your customers.",
+  lede: "Fyxo is a technology company that designs, builds and connects digital products.",
   intro:
-    "A technology and design studio in Hyderabad, India, working across three practices.",
+    "Fyxo partners with ambitious businesses to transform ideas into digital products. From product strategy and design to engineering and launch, we build technology that solves real problems.",
   email: "ceo@fyxo.ai",
   studio: "Hyderabad, Telangana, India",
   product: { label: "connect.fyxo.ai", href: "https://connect.fyxo.ai" },

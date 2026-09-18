@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { site } from "@/content/site";
-import { Lockup } from "@/components/brand/lockup";
+import { AnimatedLockup } from "@/components/brand/animated-lockup";
 import { SparkField } from "@/components/brand/spark-field";
 import phone from "@/assets/phone.webp";
 
@@ -10,14 +10,10 @@ export function HomeHero() {
       <SparkField />
       <div className="hero-copy">
         <h1>
-          <Lockup className="hero-lockup" />
+          <AnimatedLockup className="hero-lockup" />
         </h1>
         <p className="lede">{site.lede}</p>
-        <p className="stamp">
-          {site.legalName}
-          <br />
-          {site.intro}
-        </p>
+        <p className="stamp">{site.intro}</p>
       </div>
       <Image
         className="hero-art"
