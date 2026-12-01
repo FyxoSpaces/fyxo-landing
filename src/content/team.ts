@@ -147,7 +147,7 @@ export const team = {
       tone: "design",
       members: [
         {
-          name: "Sidharth",
+          name: "Siddharth",
           role: "Designer and Marketer",
           focus: ["Brand Design", "Digital Marketing", "Content Strategy"],
           bio: "Creative professional handling both design aesthetics and marketing strategies for brand growth.",
